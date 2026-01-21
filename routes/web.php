@@ -12,6 +12,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Broadcast;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -29,8 +30,6 @@ Route::get('/dashboard', function () {
 Route::get('/dashboard', function () {
     return view('userView/dashboard');
 })->middleware('auth')->name('dashboard');
-
-
 
 
 Route::middleware('auth')->group(function () {
