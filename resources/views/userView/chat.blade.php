@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang="en">
 
 <head>
-    <meta charset='UTF-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat with {{ $friend->name }}</title>
 
+    <!-- CSRF -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <!-- Fonts -->
-    <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' rel='stylesheet'>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -101,80 +104,29 @@
 
 <body>
 
-    <div class='chat-container'>
-        <div class='chat-header'>
+    <div class="chat-container">
+        <div class="chat-header">
             {{ $friend->name }}
         </div>
 
-        <div id='chatBody' class='chat-body'></div>
+        <div id="chatBody" class="chat-body"></div>
 
-        <div class='chat-footer'>
-            <input id='messageInput' placeholder='Type a message...' autocomplete='off'>
-            <button onclick='sendMessage()'>➤</button>
+        <div class="chat-footer">
+            <input id="messageInput" placeholder="Type a message..." autocomplete="off">
+            <button id="sendBtn">➤</button>
         </div>
     </div>
 
-    <!-- ✅ Load Laravel Echo / Reverb correctly -->
-    @vite(['resources/js/app.js'])
-
+    <!-- ONLY CONFIG (NO LOGIC) -->
     <script>
-        const userId = {{ auth()->id() }};
-        const friendId = {{ $friendId }};
-        const chatBody = document.getElementById('chatBody');
-        const input = document.getElementById('messageInput');
-
-        function appendMessage(msg) {
-            const div = document.createElement('div');
-            div.className = 'message ' + (msg.sender_id === userId ? 'me' : 'other');
-            div.innerText = msg.message;
-            chatBody.appendChild(div);
-            chatBody.scrollTop = chatBody.scrollHeight;
-        }
-
-        // Load old messages
-        fetch(`/chat/${friendId}`)
-            .then(res => res.json())
-            .then(data => {
-                data.forEach(m => appendMessage(m));
-            });
-
-        // Send message
-        function sendMessage() {
-            const text = input.value.trim();
-            if (!text) return;
-
-            fetch('/chat/send', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        receiver_id: friendId,
-                        message: text
-                    })
-                })
-                .then(res => res.json())
-                .then(msg => {
-                    appendMessage(msg); // ✅ show immediately for sender
-                });
-
-            input.value = '';
-        }
-
-        // Send on Enter key
-        input.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
-        });
-
-        // Listen real-time messages
-        Echo.private(`chat.${userId}`)
-            .listen('.message.sent', (e) => {
-                appendMessage(e.message);
-            });
+        window.chatConfig = {
+            userId: {{ auth()->id() }},
+            friendId: {{ $friendId }},
+            csrf: "{{ csrf_token() }}"
+        };
     </script>
+
+    @vite(['resources/js/app.js'])
 
 </body>
 

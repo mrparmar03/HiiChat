@@ -1,18 +1,15 @@
 <?php
 
-use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
-
-
+use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Broadcast;
+
+Broadcast::routes(['middleware' => ['auth']]);
+
+Route::get('/', fn() => view('welcome'));
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -22,23 +19,15 @@ Route::post('/register', [AuthController::class, 'register']);
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware('auth')->name('dashboard');
-
-
-Route::get('/dashboard', function () {
-    return view('userView/dashboard');
-})->middleware('auth')->name('dashboard');
-
-
 Route::middleware('auth')->group(function () {
 
-    Route::get('/friends', [FriendshipController::class, 'index'])->name('friends.index');
+    Route::get('/dashboard', fn() => view('userView/dashboard'))
+        ->name('dashboard');
+
+    Route::get('/friends', [FriendshipController::class, 'index'])
+        ->name('friends.index');
 
     Route::get('/chat/user/{friend}', function ($friendId) {
-
-        // 🔐 ensure they are friends
         $exists = \App\Models\Friends::where(function ($q) use ($friendId) {
             $q->where('user_id', Auth::id())
                 ->where('friend_id', $friendId);
@@ -53,9 +42,9 @@ Route::middleware('auth')->group(function () {
 
         return view('userView/chat', [
             'friendId' => $friend->id,
-            'friend' => $friend
+            'friend' => $friend,
         ]);
-    })->name('chat.open');
+    });
 
     Route::get('/chat/{friend}', [MessageController::class, 'fetch']);
     Route::post('/chat/send', [MessageController::class, 'send']);

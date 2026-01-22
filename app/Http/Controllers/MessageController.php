@@ -6,6 +6,7 @@ use App\Events\MessageSent;
 use App\Models\Messages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class MessageController extends Controller
 {
@@ -32,12 +33,16 @@ class MessageController extends Controller
 
     public function fetch($friendId)
     {
+        if (!is_numeric($friendId)) {
+            return response()->json([]);
+        }
+
         return Messages::where(function ($q) use ($friendId) {
-            $q->where('sender_id',  Auth::id())
+            $q->where('sender_id', auth()->id())
                 ->where('receiver_id', $friendId);
         })->orWhere(function ($q) use ($friendId) {
             $q->where('sender_id', $friendId)
-                ->where('receiver_id', Auth::id());
+                ->where('receiver_id', auth()->id());
         })
             ->orderBy('created_at')
             ->get();
