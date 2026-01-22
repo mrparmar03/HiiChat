@@ -3,16 +3,13 @@ import Pusher from "pusher-js";
 
 window.Pusher = Pusher;
 
-// Create INSTANCE
 window.Echo = new Echo({
     broadcaster: "reverb",
     key: import.meta.env.VITE_REVERB_APP_KEY,
     wsHost: import.meta.env.VITE_REVERB_HOST,
     wsPort: import.meta.env.VITE_REVERB_PORT,
     forceTLS: false,
-
     authEndpoint: "/broadcasting/auth",
-
     auth: {
         headers: {
             "X-CSRF-TOKEN": document
@@ -20,16 +17,13 @@ window.Echo = new Echo({
                 ?.getAttribute("content"),
         },
     },
-
     enabledTransports: ["ws"],
 });
-
-console.log("Echo ready");
 
 document.addEventListener("DOMContentLoaded", () => {
     if (!window.chatConfig) return;
 
-    const echo = window.Echo; // ✅ IMPORTANT
+    const echo = window.Echo;
     const { userId, friendId, csrf } = window.chatConfig;
 
     const chatBody = document.getElementById("chatBody");
@@ -45,15 +39,16 @@ document.addEventListener("DOMContentLoaded", () => {
         chatBody.scrollTop = chatBody.scrollHeight;
     }
 
-    // Load messages
     fetch(`/chat/${friendId}`)
         .then((res) => res.json())
         .then((data) => data.forEach(appendMessage));
 
-    // Send message
     sendBtn.onclick = () => {
         const text = input.value.trim();
         if (!text) return;
+
+        // show instantly for sender
+        appendMessage({ sender_id: userId, message: text });
 
         fetch("/chat/send", {
             method: "POST",
@@ -70,7 +65,6 @@ document.addEventListener("DOMContentLoaded", () => {
         input.value = "";
     };
 
-    // ✅ REALTIME LISTENER (FIXED)
     echo.private(`chat.${userId}`).listen(".message.sent", (e) => {
         appendMessage(e.message);
     });

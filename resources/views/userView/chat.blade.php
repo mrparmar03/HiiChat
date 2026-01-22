@@ -5,11 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat with {{ $friend->name }}</title>
-
-    <!-- CSRF -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
@@ -54,8 +51,6 @@
             margin-bottom: 8px;
             max-width: 70%;
             font-size: 14px;
-            line-height: 1.4;
-            word-wrap: break-word;
         }
 
         .me {
@@ -81,8 +76,6 @@
             border-radius: 20px;
             padding: 10px 14px;
             border: 1px solid #ddd;
-            outline: none;
-            font-size: 14px;
         }
 
         .chat-footer button {
@@ -93,11 +86,6 @@
             width: 42px;
             height: 42px;
             cursor: pointer;
-            font-size: 16px;
-        }
-
-        .chat-footer button:hover {
-            opacity: 0.9;
         }
     </style>
 </head>
@@ -105,19 +93,14 @@
 <body>
 
     <div class="chat-container">
-        <div class="chat-header">
-            {{ $friend->name }}
-        </div>
-
+        <div class="chat-header">{{ $friend->name }}</div>
         <div id="chatBody" class="chat-body"></div>
-
         <div class="chat-footer">
             <input id="messageInput" placeholder="Type a message..." autocomplete="off">
             <button id="sendBtn">➤</button>
         </div>
     </div>
 
-    <!-- ONLY CONFIG (NO LOGIC) -->
     <script>
         window.chatConfig = {
             userId: {{ auth()->id() }},

@@ -169,9 +169,21 @@ class FriendshipController extends Controller
     public function getFriends()
     {
         $user = Auth::user();
+        $userId = $user->id;
 
-        $friends = User::where('id', '!=', $user->id)->get();
-
+        $friends = Friends::where('user_id', $userId)
+            ->whereExists(function ($query) use ($userId) {
+                $query->selectRaw(1)
+                    ->from('friends as f2')
+                    ->whereColumn('f2.user_id', 'friends.friend_id')
+                    ->whereColumn('f2.friend_id', 'friends.user_id')
+                    ->where('f2.friend_id', $userId);
+            })
+            ->with('friend')
+            ->get()
+            ->pluck('friend');
+        // $friends = User::where('id', '!=', $user->id)->get();
+        // dd($friends);
         return response()->json(['friends' => $friends], 200);
     }
 
@@ -182,7 +194,18 @@ class FriendshipController extends Controller
     {
         $user = Auth::user();
 
-        $friends = User::where('id', '!=', $user->id)->get();
+        $userId = $user->id;
+        $friends = Friends::where('user_id', $userId)
+            ->whereExists(function ($query) use ($userId) {
+                $query->selectRaw(1)
+                    ->from('friends as f2')
+                    ->whereColumn('f2.user_id', 'friends.friend_id')
+                    ->whereColumn('f2.friend_id', 'friends.user_id')
+                    ->where('f2.friend_id', $userId);
+            })
+            ->with('friend')
+            ->get()
+            ->pluck('friend');
 
         return view('userView/friendList', ['friends' => $friends]);
     }
